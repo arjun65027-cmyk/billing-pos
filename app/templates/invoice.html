@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% block body %}
+<div class="bar noprint"><button id="print">Print</button>
+<a class="button ghost" href="{{ url_for('main.invoice_download', bill_id=bill.id) }}">Preview PDF</a>
+<a class="button ghost" href="{{ url_for('main.invoice_download', bill_id=bill.id, download=1) }}">Download PDF</a>
+<a class="button" href="{{ url_for('main.billing') }}">Next invoice</a></div>
+<section class="card receipt">
+<h1>{{ cfg.get('store_name') }}</h1><p>{{ cfg.get('store_address') }}<br>{{ cfg.get('store_phone') }}
+{% if gstin %}<br>GSTIN: {{ gstin }}{% endif %}</p>
+<p><b>{{ bill.bill_no }}</b> · {{ bill.date.strftime('%d-%m-%Y %H:%M') }} · {{ bill.method }} · {{ bill.cashier }}
+{% if bill.customer_name %}<br>Customer: {{ bill.customer_name }} ({{ bill.customer_phone }}){% endif %}</p>
+<div class="scroll"><table><tr><th>Item</th><th class="n">Qty</th><th class="n">Rate</th><th class="n">GST%</th><th class="n">Amount</th></tr>
+{% for i in items %}<tr><td>{{ i.name }}</td><td class="n">{{ i.qty }}</td><td class="n">{{ '%.2f'|format(i.price) }}</td>
+<td class="n">{{ i.gst_rate|float|round(2) }}</td><td class="n">{{ '%.2f'|format(i.line_total) }}</td></tr>{% endfor %}</table></div>
+<dl>{% for label, v in [('Subtotal',bill.subtotal),('Discount',bill.discount),('Taxable',bill.taxable),('CGST',bill.cgst),('SGST',bill.sgst)] %}
+<dt>{{ label }}</dt><dd>₹{{ '%.2f'|format(v) }}</dd>{% endfor %}<dt class="big">Total</dt><dd class="big">₹{{ '%.2f'|format(bill.total) }}</dd></dl>
+{% if qr %}<div class="noprint">{{ qr|safe }}<p class="muted">Scan to pay by UPI. Check payment in your UPI app.</p></div>{% endif %}
+</section>{% endblock %}

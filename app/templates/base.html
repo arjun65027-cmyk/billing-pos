@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="csrf" content="{{ csrf }}">
+<title>{% block title %}POS{% endblock %} · {{ cfg.get('store_name','POS System') }}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
+</head>
+<body data-idle="{{ idle }}">
+{% if user %}
+<aside>
+  <div class="brand">✦ {{ cfg.get('store_name','POS') }}</div>
+  <nav>
+  {% set links = [('dashboard','Dashboard',true),('billing','New invoice',false),('invoices','Invoices',false),
+     ('products','Products',true),('inventory','Inventory',true),('customers','Customers',false),
+     ('reports','Reports',true),('users','Users',true),('settings','Settings',true),('account','My account',false)] %}
+  {% for name, label, admin in links if not admin or user.role == 'admin' %}
+    <a href="{{ url_for('main.' ~ name) }}" class="{{ 'on' if request.endpoint == 'main.' ~ name }}">{{ label }}</a>
+  {% endfor %}
+  </nav>
+  <form method="post" action="{{ url_for('main.logout') }}" id="logout"><input type="hidden" name="csrf" value="{{ csrf }}">
+    <button class="ghost">Log out ({{ user.username }})</button></form>
+</aside>
+{% endif %}
+<main class="{{ '' if user else 'center' }}">
+  {% for m in get_flashed_messages() %}<div class="flash" role="status">{{ m }}</div>{% endfor %}
+  {% block body %}{% endblock %}
+</main>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

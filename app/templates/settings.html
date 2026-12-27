@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% block body %}<h1>Business settings</h1>
+<form method="post" class="card grid"><input type="hidden" name="csrf" value="{{ csrf }}">
+{% for key, label in [('store_name','Store name'),('store_address','Address'),('store_phone','Phone'),('store_gstin','GSTIN'),('upi_id','UPI ID (for payment QR)')] %}
+<label>{{ label }}<input name="{{ key }}" value="{{ s[key] }}"></label>{% endfor %}
+<label>Receipt template<select name="receipt_template">{% for k, v in templates.items() %}<option value="{{ k }}" {{ 'selected' if s.receipt_template == k }}>{{ v }}</option>{% endfor %}</select></label>
+<label>Receipt font<select name="receipt_font">{% for f in fonts %}<option {{ 'selected' if s.receipt_font == f }}>{{ f }}</option>{% endfor %}</select></label>
+<label>Accent colour<input type="color" name="receipt_color" value="{{ s.receipt_color }}"></label>
+<label>Session timeout (minutes, 0 = idle timeout off)<input type="number" min="0" name="session_timeout" value="{{ s.session_timeout }}"></label>
+<label>Rupees spent per point<input type="number" step="0.01" name="loyalty_rupees_per_point" value="{{ s.loyalty_rupees_per_point }}"></label>
+<label>Value of one point (₹)<input type="number" step="0.01" name="loyalty_point_value" value="{{ s.loyalty_point_value }}"></label>
+<label class="check"><input type="checkbox" name="loyalty_enabled" {{ 'checked' if s.loyalty_enabled == '1' }}> Loyalty enabled</label>
+<label class="check"><input type="checkbox" name="prices_include_gst" {{ 'checked' if s.prices_include_gst == '1' }}> Product prices already include GST</label>
+<button>Save settings</button></form>
+<section class="card"><h2>GST slabs</h2><p class="muted">Verify rates with your accountant. Old invoices keep their original rates.</p>
+<table>{% for g in slabs %}<tr><td>{{ g.name }}</td><td class="n">{{ g.rate }}%</td></tr>{% endfor %}</table>
+<form method="post" class="bar"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="slab">
+<input name="name" placeholder="Name, e.g. GST 40%" required><input name="rate" type="number" step="0.01" placeholder="Rate" required><button>Add slab</button></form></section>{% endblock %}

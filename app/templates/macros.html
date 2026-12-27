@@ -1,0 +1,6 @@
+{% macro bill_table(bills) %}
+<div class="scroll"><table><tr><th>Invoice</th><th>Date</th><th>Method</th><th class="n">Total</th></tr>
+{% for b in bills %}<tr><td><a href="{{ url_for('main.invoice', bill_id=b.id) }}">{{ b.bill_no }}</a></td>
+<td>{{ b.date.strftime('%d %b %Y, %H:%M') }}</td><td>{{ b.method }}</td><td class="n">₹{{ '%.2f'|format(b.total) }}</td></tr>
+{% else %}<tr><td colspan="4">No invoices found.</td></tr>{% endfor %}</table></div>
+{% endmacro %}

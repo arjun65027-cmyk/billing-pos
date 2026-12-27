@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% block body %}<h1>Users</h1>
+<form method="post" class="card grid"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="create">
+<label>Username<input name="username" required></label><label>Full name<input name="full_name"></label>
+<label>Password<input name="password" type="password" minlength="8" required></label>
+<label>Role<select name="role"><option>cashier</option><option>admin</option></select></label><button>Add user</button></form>
+<section class="card scroll"><table><tr><th>Username</th><th>Role</th><th>Status</th><th>New password</th></tr>
+{% for u in users %}<tr><td>{{ u.username }}</td><td>{{ u.role }}</td><td class="actions">{{ 'Active' if u.active else 'Disabled' }}
+<form method="post"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="user_id" value="{{ u.id }}"><button class="ghost" name="action" value="toggle">{{ 'Disable' if u.active else 'Enable' }}</button></form></td>
+<td><form method="post" class="actions"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="user_id" value="{{ u.id }}"><input type="password" name="password" minlength="8" required><button class="ghost" name="action" value="password">Set</button></form></td></tr>{% endfor %}</table></section>{% endblock %}

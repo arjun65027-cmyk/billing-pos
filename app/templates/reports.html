@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% block body %}<h1>Sales reports</h1>
+<form class="bar"><input type="date" name="from" value="{{ start }}"><input type="date" name="to" value="{{ end }}"><button>Show</button>
+<a class="button ghost" href="{{ url_for('main.reports_excel', **{'from': start, 'to': end}) }}">Download Excel tracker</a></form>
+<div class="stats"><div class="card"><span>Revenue</span><b>₹{{ '%.2f'|format(revenue) }}</b></div>
+<div class="card"><span>Invoices</span><b>{{ count }}</b></div><div class="card"><span>GST collected</span><b>₹{{ '%.2f'|format(gst) }}</b></div></div>
+<div class="cols"><section class="card scroll"><h2>By day</h2><table><tr><th>Date</th><th class="n">Bills</th><th class="n">Revenue</th><th class="n">GST</th></tr>
+{% for d in daily %}<tr><td>{{ d.day }}</td><td class="n">{{ d.bills }}</td><td class="n">₹{{ d.revenue }}</td><td class="n">₹{{ d.gst }}</td></tr>{% endfor %}</table></section>
+<section class="card scroll"><h2>By payment method</h2><table>{% for m in methods %}<tr><td>{{ m.method }}</td><td class="n">{{ m.bills }}</td><td class="n">₹{{ m.revenue }}</td></tr>{% endfor %}</table>
+<h2>By product</h2><table>{% for t in top %}<tr><td>{{ t.name }}</td><td class="n">{{ t.qty }}</td><td class="n">₹{{ t.value }}</td></tr>{% endfor %}</table></section></div>{% endblock %}

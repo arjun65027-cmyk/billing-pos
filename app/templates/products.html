@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% block body %}<h1>Products</h1>
+<form method="post" class="card grid"><input type="hidden" name="csrf" value="{{ csrf }}">
+{% set f = request.form %}
+<label>Product ID<input name="id" value="{{ edit.id if edit else f.get('id','') }}" {{ 'readonly' if edit }} required></label>
+<label>Barcode<input name="barcode" value="{{ f.get('barcode', edit.barcode if edit else '') or '' }}" data-noenter></label>
+<label>Name<input name="name" value="{{ f.get('name', edit.name if edit else '') }}" required></label>
+<label>Price (₹)<input name="price" type="number" step="0.01" min="0" value="{{ f.get('price', edit.price if edit else '') }}" required></label>
+<label>Stock<input name="quantity" type="number" min="0" value="{{ f.get('quantity', edit.quantity if edit else 0) }}"></label>
+{% if edit %}<input type="hidden" name="original_quantity" value="{{ edit.quantity }}">{% endif %}
+<label>GST slab<select name="gst_slab_id">{% for s in slabs %}<option value="{{ s.id }}" {{ 'selected' if edit and s.id == edit.gst_slab_id }}>{{ s.name }}</option>{% endfor %}</select></label>
+<label>Category<input name="category" value="{{ f.get('category', edit.category if edit else 'General') }}"></label>
+<label>Low-stock alert<input name="low_stock" type="number" min="0" value="{{ f.get('low_stock', edit.low_stock if edit else 5) }}"></label>
+<button>{{ 'Save changes' if edit else 'Add product' }}</button></form>
+<form class="bar" action="{{ url_for('main.products') }}"><input name="q" value="{{ q }}" placeholder="Search name, ID or barcode"><button>Search</button></form>
+<section class="card scroll"><table><tr><th>ID</th><th>Name</th><th>GST</th><th class="n">Price</th><th class="n">Stock</th><th></th></tr>
+{% for p in products %}<tr><td>{{ p.id }}</td><td>{{ p.name }}</td><td>{{ p.slab }}</td><td class="n">₹{{ p.price }}</td>
+<td class="n {{ 'err' if p.quantity <= p.low_stock }}">{{ p.quantity }}</td>
+<td class="actions"><a href="{{ url_for('main.products', pid=p.id) }}">Edit</a>
+<form method="post" action="{{ url_for('main.delete_product', pid=p.id) }}" data-confirm="Delete this product?"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="ghost">Delete</button></form></td></tr>
+{% else %}<tr><td colspan="6">No products yet.</td></tr>{% endfor %}</table></section>{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% from "macros.html" import bill_table %}{% block body %}<h1>Dashboard</h1>
+<div class="stats">
+<div class="card"><span>Today's revenue</span><b>₹{{ '%.2f'|format(stats.revenue) }}</b></div>
+<div class="card"><span>Invoices today</span><b>{{ stats.bills }}</b></div>
+<div class="card"><span>GST today</span><b>₹{{ '%.2f'|format(stats.gst) }}</b></div>
+<div class="card"><span>Low-stock items</span><b>{{ low|length }}</b></div></div>
+<section class="card"><h2>Last 7 days</h2><div class="chart">
+{% for d, v in days %}<div title="₹{{ '%.2f'|format(v) }}"><small>{{ '%.0f'|format(v) }}</small>
+<i style="height:{{ (v / peak * 120)|int }}px"></i><small>{{ d.strftime('%d %b') }}</small></div>{% endfor %}</div></section>
+<div class="cols"><section class="card"><h2>Recent transactions</h2>{{ bill_table(recent) }}</section>
+<section class="card"><h2>Top products</h2><table>{% for t in top %}<tr><td>{{ t.name }}</td><td class="n">{{ t.qty }}</td>
+<td class="n">₹{{ '%.2f'|format(t.value) }}</td></tr>{% else %}<tr><td>No sales yet.</td></tr>{% endfor %}</table>
+<h2>Low stock</h2><table>{% for p in low %}<tr><td>{{ p.name }}</td><td class="n">{{ p.quantity }} left</td></tr>
+{% else %}<tr><td>Stock levels are fine.</td></tr>{% endfor %}</table></section></div>{% endblock %}

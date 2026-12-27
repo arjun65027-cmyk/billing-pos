@@ -1,0 +1,3 @@
+{% extends "base.html" %}{% from "macros.html" import bill_table %}{% block body %}<h1>Invoices</h1>
+<form class="bar"><input name="q" value="{{ q }}" placeholder="Search bill number"><button>Search</button></form>
+<section class="card">{{ bill_table(bills) }}</section>{% endblock %}

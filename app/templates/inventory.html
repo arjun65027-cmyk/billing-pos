@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% block body %}<h1>Inventory</h1><div class="cols">
+<section class="card scroll"><h2>Stock on hand</h2><table>{% for p in stock %}<tr><td><a href="{{ url_for('main.products', pid=p.id) }}">{{ p.name }}</a></td>
+<td class="n {{ 'err' if p.quantity <= p.low_stock }}">{{ p.quantity }}</td></tr>{% endfor %}</table></section>
+<section class="card scroll"><h2>Recent movements</h2><table><tr><th>When</th><th>Product</th><th class="n">Change</th><th>Reason</th></tr>
+{% for m in moves %}<tr><td>{{ m.created_at.strftime('%d %b %H:%M') }}</td><td>{{ m.name }}</td><td class="n">{{ m.change }}</td><td>{{ m.reason }}</td></tr>
+{% else %}<tr><td colspan="4">Movements are recorded from now on.</td></tr>{% endfor %}</table></section></div>{% endblock %}
